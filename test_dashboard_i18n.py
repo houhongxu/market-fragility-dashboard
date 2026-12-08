@@ -34,7 +34,7 @@ class DashboardI18nTests(unittest.TestCase):
             ("Fragility chain: elevated. Confirmed: stage 2 reserve scarcity.", ["脆弱性传导链", "偏高", "准备金稀缺"]),
             ("Credit and rates: credit spreads unavailable or stale; rates unavailable or stale.", ["信用与利率", "信用利差不可用或陈旧", "利率不可用或陈旧"]),
             ("Crowding: positioning data unavailable this run. Amplifiers: dealer gamma unavailable; crypto funding unavailable; recovery signals: 0/5 de-lever conditions met.", ["持仓数据不可用", "交易商 Gamma 不可用", "资金费率不可用", "0/5", "去杠杆"]),
-            ("Coupon supply building ($950B 13w) — watch auction/refunding windows.", ["供给增加", "$950B", "13 周", "拍卖与再融资"]),
+            ("Coupon supply building ($950B 13w) — watch auction/refunding windows.", ["附息国债供给", "上升", "$950B", "13 周", "拍卖与再融资"]),
             ("Sources 65/73 current · 5 cached · 3 stale", ["数据源", "65/73", "5 缓存", "3 陈旧"]),
             ("Reserve balances unavailable or stale; no current value shown.", ["准备金余额", "不可用或陈旧", "不展示当前值"]),
         ]
@@ -109,7 +109,7 @@ class DashboardI18nTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             zh_path, en_path = render_pages(raw, Path(tmp) / "index.html")
             zh, en = zh_path.read_text(), en_path.read_text()
-            self.assertIn('<html lang="zh-CN">', zh)
+            self.assertRegex(zh, r'<html\b[^>]*\blang="zh-CN"')
             self.assertIn('href="index.en.html"', zh)
             self.assertIn('href="index.html"', en)
             self.assertIn('<h1>Market Fragility Dashboard</h1>', en)

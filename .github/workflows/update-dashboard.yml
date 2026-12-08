@@ -80,7 +80,7 @@ jobs:
 
       - name: Unit tests
         run: |
-          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard test_dashboard_i18n
+          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard test_dashboard_i18n test_dashboard_copy test_dashboard_theme
 
       # Degraded-source scenario: every live FRED request is forced to fail so the page is built
       # from the archived official CSVs. The artifact is only used for the test and is not committed.
@@ -101,6 +101,7 @@ jobs:
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
           node test_dashboard_i18n.mjs index.html
+          node test_dashboard_theme.mjs index.html
           node test_dashboard_loading.mjs index.html
           node test_dashboard_browser.mjs index.en.html
           node test_dashboard_degraded.mjs index.en.html

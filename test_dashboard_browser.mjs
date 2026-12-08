@@ -130,7 +130,7 @@ try {
     check(`${tag} no single-stock GEX monitor remains`, !state.singleStockGex);
     check(`${tag} unified funding-pressure panel present`, state.hasPanel);
     check(`${tag} resonance score and x/3 summary rendered`,
-      /^[0-3]$/.test(state.score || '') && /\/\s*3 conditions active/.test(state.summary || ''),
+      /^[0-3]$/.test(state.score || '') && (state.summary || '').startsWith(state.score + '/3 active'),
       `${state.score} · ${state.summary}`);
     check(`${tag} interpretation + observation freshness in header`,
       (state.interp || '').length > 20 && /Observations:/.test(state.freshness || ''),

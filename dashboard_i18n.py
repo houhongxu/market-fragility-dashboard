@@ -13,6 +13,9 @@ from pathlib import Path
 import re
 import shutil
 
+from dashboard_copy import compact_dashboard_copy
+from dashboard_theme import apply_light_theme, language_control, strip_language_controls
+
 ROOT = Path(__file__).resolve().parent
 NUMBER = r"(?<![A-Za-z])[+−-]?\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*"
 NUM = re.compile(NUMBER)
@@ -126,9 +129,9 @@ function display(v,key){
 if(window.Plotly){['newPlot','react','restyle','relayout'].forEach(function(k){var fn=Plotly[k];if(!fn)return;Plotly[k]=function(){var args=Array.prototype.slice.call(arguments);for(var i=1;i<args.length;i++)args[i]=display(args[i],'');return fn.apply(this,args);};});}
 function localize(root){
  if(!root)return;
- if(root.nodeType===3){if(root.parentElement&&root.parentElement.closest('script,style,.language-switch'))return;var t=tr(root.nodeValue);if(t!==root.nodeValue)root.nodeValue=t;return;}
+ if(root.nodeType===3){if(root.parentElement&&root.parentElement.closest('script,style,.language-switch,.language-control'))return;var t=tr(root.nodeValue);if(t!==root.nodeValue)root.nodeValue=t;return;}
  if(root.nodeType!==1&&root.nodeType!==9)return;
- if(root.nodeType===1&&root.matches('script,style,.language-switch'))return;
+ if(root.nodeType===1&&root.matches('script,style,.language-switch,.language-control'))return;
  if(root.nodeType===1)['title','aria-label','alt','placeholder'].forEach(function(a){if(root.hasAttribute(a)){var old=root.getAttribute(a),next=tr(old);if(next!==old)root.setAttribute(a,next);}});
  Array.prototype.forEach.call(root.childNodes,localize);
 }
@@ -175,11 +178,6 @@ class ChineseHTML(HTMLParser):
         self.parts.append("<!--" + data + "-->")
 
 
-def language_link(page: str, href: str, label: str, lang: str) -> str:
-    link = '<a class="language-switch" href="{}" lang="{}" hreflang="{}" style="display:inline-block;margin:8px 20px;color:#a5b4fc;font-size:14px;text-decoration:underline">{}</a>'.format(escape(href, quote=True), lang, lang, label)
-    return page.replace("<body>", "<body>" + link, 1)
-
-
 PLOTLY_ASSET = "assets/plotly-2.27.0.min.js"
 CHART_SCRIPT = '<script id="mfd-charts">'
 CHART_FAILURE = "Charts unavailable. Snapshot values and explanations remain available."
@@ -213,12 +211,13 @@ def copy_assets(directory: Path) -> None:
 def render_pages(english: str, output: str | Path = "index.html") -> tuple[Path, Path]:
     """从同一快照写入双语入口 / Write both language entries from one snapshot."""
     path = Path(output)
-    english = re.sub(r'<a class="language-switch"[^>]*>.*?</a>', "", english)
-    english = prepare_plotly(english)
+    english = strip_language_controls(english)
+    english = re.sub(r'<script id="mfd-i18n">.*?</script>\n?', "", english, flags=re.S)
+    english = apply_light_theme(prepare_plotly(compact_dashboard_copy(english)))
     if CHART_SCRIPT in english:
         copy_assets(path.parent)
     en_path = path.with_name(path.stem + ".en" + path.suffix)
-    en_page = language_link(english, path.name, "简体中文", "zh-CN")
+    en_page = language_control(english, path.name, en_path.name, "en")
     translator = Translator()
     parser = ChineseHTML(translator)
     parser.feed(english)
@@ -230,7 +229,7 @@ def render_pages(english: str, output: str | Path = "index.html") -> tuple[Path,
         zh_page = zh_page.replace(CHART_SCRIPT, runtime + "\n" + CHART_SCRIPT, 1)
     else:
         zh_page = zh_page.replace("</body>", runtime + "</body>", 1)
-    zh_page = language_link(zh_page, en_path.name, "English", "en")
+    zh_page = language_control(zh_page, path.name, en_path.name, "zh-CN")
     en_path.write_text(en_page, encoding="utf-8")
     path.write_text(zh_page, encoding="utf-8")
     return path, en_path
