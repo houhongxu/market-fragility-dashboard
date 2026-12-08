@@ -65,12 +65,20 @@ endpoint_ready() {
 }
 for ((i=0; i<30; i++)); do endpoint_ready && break; sleep 2; done
 endpoint_ready
-for ((i=0; i<45; i++)); do
-  response=$(curl -fsS --connect-timeout 3 --max-time 6 "https://$domain/healthz.txt" 2>/dev/null) && [[ $response == "ok $sha" ]] && break
+# 入口更新期间，健康请求和页面请求可能命中不同 Pod。 / Routes may briefly serve different revisions.
+public_matches() {
+  local file
+  for file in healthz.txt index.html index.en.html; do
+    curl -fsS --connect-timeout 4 --max-time 15 "https://$domain/$file" -o "$upload/observed" || return 1
+    cmp -s "$upload/observed" "$base/$sha/$file" || return 1
+  done
+}
+deadline=$((SECONDS + 180))
+until public_matches; do
+  if (( SECONDS >= deadline )); then
+    echo "公网快照与发布版本不符 / Public snapshot differs from the release: $sha" >&2
+    false
+  fi
   sleep 2
-done
-test "${response:-}" = "ok $sha"
-for page in index.html index.en.html; do
-  curl -fsS --retry 2 --max-time 30 "https://$domain/$page" | cmp - "$base/$sha/$page"
 done
 printf '已部署 / Deployed PR #%s @ %s\nhttps://%s/\n' "$pr" "$sha" "$domain"
