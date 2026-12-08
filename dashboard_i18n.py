@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import shutil
 
 ROOT = Path(__file__).resolve().parent
 NUMBER = r"(?<![A-Za-z])[+−-]?\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*"
@@ -179,9 +180,43 @@ def language_link(page: str, href: str, label: str, lang: str) -> str:
     return page.replace("<body>", "<body>" + link, 1)
 
 
+PLOTLY_ASSET = "assets/plotly-2.27.0.min.js"
+CHART_SCRIPT = '<script id="mfd-charts">'
+CHART_FAILURE = "Charts unavailable. Snapshot values and explanations remain available."
+CHART_GUARD = ('if(!window.Plotly){var message=' + json.dumps(CHART_FAILURE)
+               + ';if(window.MFD_I18N)message=window.MFD_I18N.translate(message);'
+               + 'document.querySelectorAll(\'.mfd-chart,[id^="chart-"]\').forEach(function(el){'
+               + 'el.textContent=message;el.style.color="#94a3b8";});return;}')
+
+
+def prepare_plotly(english: str) -> str:
+    """迁移旧快照并保持正文先于脚本 / Migrate legacy snapshots and keep content before scripts."""
+    english = english.replace('<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>', '')
+    if CHART_SCRIPT not in english:
+        english = english.replace('<script>\n(function(){\nvar T=',
+                                  '<script src="' + PLOTLY_ASSET + '"></script>\n'
+                                  + CHART_SCRIPT + '\n(function(){\n' + CHART_GUARD + '\nvar T=', 1)
+    return english
+
+
+def copy_assets(directory: Path) -> None:
+    """独立输出目录也可离线打开 / Keep alternate output directories self-contained."""
+    source = ROOT / "assets"
+    target = directory / "assets"
+    if target.resolve() == source.resolve():
+        return
+    target.mkdir(exist_ok=True)
+    for asset in ["plotly-2.27.0.min.js", "plotly-2.27.0.LICENSE", "plotly.min.js.LICENSE.txt", "plotly-2.27.0.provenance.json"]:
+        shutil.copyfile(source / asset, target / asset)
+
+
 def render_pages(english: str, output: str | Path = "index.html") -> tuple[Path, Path]:
     """从同一快照写入双语入口 / Write both language entries from one snapshot."""
     path = Path(output)
+    english = re.sub(r'<a class="language-switch"[^>]*>.*?</a>', "", english)
+    english = prepare_plotly(english)
+    if CHART_SCRIPT in english:
+        copy_assets(path.parent)
     en_path = path.with_name(path.stem + ".en" + path.suffix)
     en_page = language_link(english, path.name, "简体中文", "zh-CN")
     translator = Translator()
@@ -191,7 +226,10 @@ def render_pages(english: str, output: str | Path = "index.html") -> tuple[Path,
     zh_page = "".join(parser.parts)
     payload = json.dumps(translator.payload(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     runtime = '<script id="mfd-i18n">' + RUNTIME.replace("__PAYLOAD__", payload) + '</script>'
-    zh_page = zh_page.replace("</head>", runtime + "</head>", 1)
+    if CHART_SCRIPT in zh_page:
+        zh_page = zh_page.replace(CHART_SCRIPT, runtime + "\n" + CHART_SCRIPT, 1)
+    else:
+        zh_page = zh_page.replace("</body>", runtime + "</body>", 1)
     zh_page = language_link(zh_page, en_path.name, "English", "en")
     en_path.write_text(en_page, encoding="utf-8")
     path.write_text(zh_page, encoding="utf-8")

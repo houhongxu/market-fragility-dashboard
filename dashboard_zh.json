@@ -1391,5 +1391,6 @@
   "On when: 5y percentile 80 or more": "触发条件：5 年历史第 80 分位数及以上",
   "On when: negative": "触发条件：负值",
   "On when: backwardation": "触发条件：倒挂",
-  "On when: 2w average 0.60 or more and above 1M": "触发条件：2 周均值至少 0.60 且高于 1 个月均值"
+  "On when: 2w average 0.60 or more and above 1M": "触发条件：2 周均值至少 0.60 且高于 1 个月均值",
+  "Charts unavailable. Snapshot values and explanations remain available.": "图表暂不可用。快照数值与指标解释仍可阅读。"
 }

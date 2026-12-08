@@ -16,6 +16,7 @@ history can accumulate and a temporary source failure degrades gracefully.
 """
 
 import yfinance as yf
+from dashboard_i18n import render_pages, CHART_GUARD
 import requests
 import pandas as pd
 import numpy as np
@@ -2351,7 +2352,6 @@ parts.append('<html lang="en"><head>')
 parts.append('<meta charset="UTF-8">')
 parts.append('<meta name="viewport" content="width=device-width,initial-scale=1.0">')
 parts.append('<title>Market Fragility Dashboard</title>')
-parts.append('<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>')
 parts.append('<style>')
 parts.append('*{box-sizing:border-box;margin:0;padding:0}')
 parts.append('body{background:#0d0f14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}')
@@ -3014,9 +3014,11 @@ parts.append('<div class="bottom-item">Index GEX: <span>homebrew SPY/QQQ (Yahoo 
 parts.append('</div>')
 
 _blk("js")
-# JS
-parts.append('<script>')
+# 正文先于图表加载 / Render static content before loading charts.
+parts.append('<script src="assets/plotly-2.27.0.min.js"></script>')
+parts.append('<script id="mfd-charts">')
 parts.append('(function(){')
+parts.append(CHART_GUARD)
 parts.append('var T={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",')
 parts.append('  font:{color:"#94a3b8",size:12},')
 parts.append('  xaxis:{gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:12},automargin:true,fixedrange:true},')
@@ -3356,7 +3358,6 @@ parts = pre_parts + ordered
 out = "\n".join(parts).replace("@@HEALTH_CHIP@@", layout_render.health_chip_html(_hs))
 out = out.replace("</body>", dash_state.block(_dash_days) + "</body>", 1)
 
-from dashboard_i18n import render_pages
 render_pages(out, os.environ.get("MFD_OUTPUT") or "index.html")
 
 print("Done. chars={} signals={} LPI={} regime={}/{} basis={}".format(

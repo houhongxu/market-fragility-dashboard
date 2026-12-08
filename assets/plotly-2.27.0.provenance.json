@@ -1,0 +1,16 @@
+{
+  "name": "plotly.js-dist-min",
+  "version": "2.27.0",
+  "license": "MIT",
+  "description_zh": "未修改的官方 Plotly 固定发布物；本地同源加载，避免 CDN 阻塞正文。",
+  "description_en": "Unmodified official Plotly release, served locally to avoid CDN blocking of page content.",
+  "npm_tarball": "https://registry.npmjs.org/plotly.js-dist-min/-/plotly.js-dist-min-2.27.0.tgz",
+  "npm_integrity": "sha512-mbO7Mh1GlNEMSwqtdG1SjxVt/aAO47WBpzbkY5/YQyEa1n3MOX92AfhhIBq6xZ/dfJ82RHq92dQDm7WBahQ7DQ==",
+  "cdn_comparison_url": "https://cdn.plot.ly/plotly-2.27.0.min.js",
+  "sha256": "7f4930eba8f8541dbec28dca5bd5f787f8eef1cde0369ac9657b70bed230b3e0",
+  "cdn_sha256_matches": true,
+  "license_file": "plotly-2.27.0.LICENSE",
+  "third_party_notices_file": "plotly.min.js.LICENSE.txt",
+  "third_party_notices_source": "https://registry.npmjs.org/plotly.js/-/plotly.js-2.27.0.tgz#package/dist/plotly.min.js.LICENSE.txt",
+  "third_party_notices_sha256": "49349c63dd1280d54b6c55d4573c672374bacc380ec192b4904852df083ace34"
+}

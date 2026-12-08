@@ -15,6 +15,8 @@ The overview shows a five-stage fragility chain, a daily Funding Stress Index, a
 
 **This fork’s Chinese preview (fixed PR snapshot):** <https://preview.market-fragility-dashboard.zeropress.site/>
 
+The preview serves the pages, data snapshot and chart library from the same host. Viewing the dashboard requires no connection to market-data APIs. The header shows the status of each data source.
+
 The dashboard is deterministic. The upstream hosted version refreshes about twice an hour through GitHub Actions, with automatic retries; this fork’s Chinese preview is a fixed PR snapshot and does not follow the upstream schedule. A missing upstream source degrades only that module; stale or date-misaligned data is shown in gray and is never rendered as a current value.
 
 ## Current modules

@@ -37,4 +37,10 @@ if(captured[2].title!=='资金压力指数 FSI')throw Error('Plotly title missed
 Plotly.relayout('chart-test',{'xaxis.range':[day,new Date('2027-07-01')]});
 if(captured[1]['xaxis.range'][0]!==day)throw Error('Range date instance changed');
 `, context);
+// 库缺失时仍保留中文正文 / A missing library retains readable Chinese snapshot content.
+const chartInit = html.match(/<script id="mfd-charts">([\s\S]*?)<\/script>/)?.[1];
+assert.ok(chartInit, 'Chart initialization follows the local library');
+vm.runInContext(`window.Plotly=undefined;var emptyPanels=[{textContent:'',style:{}},{textContent:'',style:{}}];document.querySelectorAll=function(selector){return selector.startsWith('.mfd-chart')?emptyPanels:[];};`, context);
+vm.runInContext(chartInit, context);
+vm.runInContext(`if(!emptyPanels.every(function(el){return el.textContent==='图表暂不可用。快照数值与指标解释仍可阅读。';}))throw Error('Missing library shows an English or empty fallback');`, context);
 console.log('PASS localization runtime: idempotence, fresh dates/states, Plotly labels, numeric objects and range dates');

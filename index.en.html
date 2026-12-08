@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Market Fragility Dashboard</title>
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0d0f14;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
@@ -383,8 +383,10 @@ table.tail tr.tail-hl td{background:rgba(99,102,241,.15);color:#e2e8f0;font-weig
 <div class="bottom-item">Index GEX: <span>homebrew SPY/QQQ (Yahoo option chains, BS gamma)</span></div>
 </div>
 </div></details>
-<script>
+<script src="assets/plotly-2.27.0.min.js"></script>
+<script id="mfd-charts">
 (function(){
+if(!window.Plotly){var message="Charts unavailable. Snapshot values and explanations remain available.";if(window.MFD_I18N)message=window.MFD_I18N.translate(message);document.querySelectorAll('.mfd-chart,[id^="chart-"]').forEach(function(el){el.textContent=message;el.style.color="#94a3b8";});return;}
 var T={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
   font:{color:"#94a3b8",size:12},
   xaxis:{gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:12},automargin:true,fixedrange:true},

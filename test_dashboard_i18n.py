@@ -6,7 +6,7 @@ import re
 import tempfile
 import unittest
 
-from dashboard_i18n import Translator, render_pages
+from dashboard_i18n import Translator, render_pages, CHART_GUARD, PLOTLY_ASSET
 
 
 class DashboardI18nTests(unittest.TestCase):
@@ -75,6 +75,34 @@ class DashboardI18nTests(unittest.TestCase):
             zh = self.t.text(en)
             with self.subTest(en=en[:80]):
                 self.assertEqual(self.t.text(zh), zh)
+
+    def test_local_plotly_load_order_alt_output_and_failure_message(self):
+        raw = ('<!DOCTYPE html><html lang="en"><head><title>Market Fragility Dashboard</title>'
+               '<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script></head><body>'
+               '<h1>Market Fragility Dashboard</h1><div class="mfd-chart" id="chart-test"></div>'
+               '<script>\n(function(){\nvar T={};})();</script></body></html>')
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = render_pages(raw, Path(tmp) / "index.html")
+            for path in paths:
+                page = path.read_text()
+                with self.subTest(language=path.name):
+                    self.assertNotIn("cdn.plot.ly", page)
+                    self.assertLess(page.index("<h1>"), page.index('src="' + PLOTLY_ASSET + '"'))
+                    self.assertLess(page.index(PLOTLY_ASSET), page.index('id="mfd-charts"'))
+                    self.assertNotIn("<script", page.split("</head>", 1)[0])
+                    self.assertIn(CHART_GUARD, page)
+            zh = paths[0].read_text()
+            self.assertLess(zh.index(PLOTLY_ASSET), zh.index('id="mfd-i18n"'))
+            self.assertLess(zh.index('id="mfd-i18n"'), zh.index('id="mfd-charts"'))
+            self.assertEqual(self.t.text("Charts unavailable. Snapshot values and explanations remain available."),
+                             "图表暂不可用。快照数值与指标解释仍可阅读。")
+            root = Path(__file__).resolve().parent
+            for asset in ["plotly-2.27.0.min.js", "plotly-2.27.0.LICENSE", "plotly.min.js.LICENSE.txt", "plotly-2.27.0.provenance.json"]:
+                self.assertEqual((Path(tmp) / "assets" / asset).read_bytes(), (root / "assets" / asset).read_bytes())
+            import hashlib
+            proof = json.loads((root / "assets/plotly-2.27.0.provenance.json").read_text())
+            self.assertEqual(hashlib.sha256((root / PLOTLY_ASSET).read_bytes()).hexdigest(), proof["sha256"])
+            self.assertEqual(proof["version"], "2.27.0")
 
     def test_presentation_only_and_both_entries(self):
         raw = '<!DOCTYPE html><html lang="en"><head><title>Market Fragility Dashboard</title></head><body><h1>Market Fragility Dashboard</h1><b data-state="watch">WATCH</b><i title="On when: +3 bp or more">94 bp</i><script id="state" type="application/json">{"state":"watch","value":94}</script><script>var state="watch",x=[1,2,null];</script></body></html>'

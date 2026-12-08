@@ -9,7 +9,7 @@
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,7 +25,9 @@ if (!match) {
   console.error('FAIL: embedded reserves series (var FPR=...) not found in artifact');
   process.exit(1);
 }
-const degraded = html.replace(match[0], 'var FPR={"dates":[],"values":[],"available":false},FPT=');
+// 临时快照沿用原目录同源资源 / Resolve relative assets against the original snapshot.
+const sourceBase = pathToFileURL(dirname(resolve(src)) + '/').href;
+const degraded = html.replace('<head>', `<head><base href="${sourceBase}">`).replace(match[0], 'var FPR={"dates":[],"values":[],"available":false},FPT=');
 const out = join(tmpdir(), 'mfd-degraded.html');
 writeFileSync(out, degraded);
 

@@ -17,7 +17,7 @@ head_sha=$(gh api "repos/$repo/pulls/$pr" --jq 'select(.state == "open") | .head
 ssh_opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-git archive "$sha" index.html index.en.html data README.md README.en.md METHODOLOGY.md METHODOLOGY.en.md | gzip > "$tmp/site.tgz"
+git archive "$sha" index.html index.en.html assets data README.md README.en.md METHODOLOGY.md METHODOLOGY.en.md | gzip > "$tmp/site.tgz"
 git show "$sha:deploy/install-preview.sh" > "$tmp/install-preview.sh"
 git show "$sha:deploy/preview.yaml" | sed -e "s/__SHA__/$sha/g" -e "s/__PR__/$pr/g" > "$tmp/preview.yaml"
 remote=$(ssh "${ssh_opts[@]}" "$target" 'mktemp -d /tmp/market-fragility-preview.XXXXXXXX')

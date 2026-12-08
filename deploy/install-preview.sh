@@ -28,6 +28,10 @@ mkdir -p "$base"
 stage=$(mktemp -d "$base/.incoming.XXXXXXXX")
 trap 'rm -rf -- "$upload" "$stage"' EXIT
 tar -xzf "$upload/site.tgz" -C "$stage" --no-same-owner
+# BusyBox httpd 按请求提供预压缩文件 / Serve precompressed assets to clients that accept gzip.
+for file in "$stage/index.html" "$stage/index.en.html" "$stage/assets/plotly-2.27.0.min.js"; do
+  gzip -n -9 -c "$file" > "$file.gz"
+done
 printf 'ok %s\n' "$sha" > "$stage/healthz.txt"
 chmod -R a+rX "$stage"
 chmod 755 "$stage"
@@ -68,8 +72,8 @@ endpoint_ready
 # 入口更新期间，健康请求和页面请求可能命中不同 Pod。 / Routes may briefly serve different revisions.
 public_matches() {
   local file
-  for file in healthz.txt index.html index.en.html; do
-    curl -fsS --connect-timeout 4 --max-time 15 "https://$domain/$file" -o "$upload/observed" || return 1
+  for file in healthz.txt index.html index.en.html assets/plotly-2.27.0.min.js; do
+    curl --compressed -fsS --connect-timeout 4 --max-time 30 "https://$domain/$file" -o "$upload/observed" || return 1
     cmp -s "$upload/observed" "$base/$sha/$file" || return 1
   done
 }

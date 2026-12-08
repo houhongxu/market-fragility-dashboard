@@ -17,6 +17,8 @@
 
 **本 fork 中文预览（固定 PR 快照）：** <https://preview.market-fragility-dashboard.zeropress.site/>
 
+浏览器从预览站点加载页面、数据快照和图表库。查看看板无需连接行情 API；数据源的更新状态可在页头查看。
+
 看板按确定性规则计算。上游托管版本通过 GitHub Actions 大约每半小时刷新一次，并自动重试；本 fork 中文预览为固定 PR 快照，不随上游定时刷新。上游数据源缺失只影响相应模块；过期或日期未对齐的数据以灰色显示，绝不作为当前值展示。
 
 <a id="current-modules"></a>
