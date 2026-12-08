@@ -80,7 +80,7 @@ jobs:
 
       - name: Unit tests
         run: |
-          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard
+          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard test_dashboard_i18n
 
       # Degraded-source scenario: every live FRED request is forced to fail so the page is built
       # from the archived official CSVs. The artifact is only used for the test and is not committed.
@@ -100,15 +100,16 @@ jobs:
         run: |
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
-          node test_dashboard_browser.mjs index.html
-          node test_dashboard_degraded.mjs index.html
-          node test_dashboard_fred_cache.mjs index-degraded.html
+          node test_dashboard_i18n.mjs index.html
+          node test_dashboard_browser.mjs index.en.html
+          node test_dashboard_degraded.mjs index.en.html
+          node test_dashboard_fred_cache.mjs index-degraded.en.html
 
       - name: Commit and push updated index.html
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html data/spy-concentration-history.json data/fred-cache data/health.json data/chain-state.json
+          git add index.html index.en.html data/spy-concentration-history.json data/fred-cache data/health.json data/chain-state.json
           git diff --staged --quiet || git commit -m "chore: auto-update dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
           git pull --rebase -X theirs origin main
           git push

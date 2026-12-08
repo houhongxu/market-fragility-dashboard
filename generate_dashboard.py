@@ -3356,8 +3356,8 @@ parts = pre_parts + ordered
 out = "\n".join(parts).replace("@@HEALTH_CHIP@@", layout_render.health_chip_html(_hs))
 out = out.replace("</body>", dash_state.block(_dash_days) + "</body>", 1)
 
-with open(os.environ.get("MFD_OUTPUT") or "index.html", "w", encoding="utf-8") as f:
-    f.write(out)
+from dashboard_i18n import render_pages
+render_pages(out, os.environ.get("MFD_OUTPUT") or "index.html")
 
 print("Done. chars={} signals={} LPI={} regime={}/{} basis={}".format(
     len(out), delever["text"], s_lpi, reg_level, reg_dir, s_basis))
