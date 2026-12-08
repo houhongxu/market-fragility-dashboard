@@ -1467,7 +1467,7 @@
   "Recovery · de-leveraging": "修复信号 · 去杠杆",
   "Recovery signals confirmed": "修复信号已确认",
   "Liquidity calendar · next 120 days": "流动性压力日历 · 未来 120 天",
-  "Four layers: backdrop, conditions, crowding, amplifiers. Hourly GitHub Actions schedule; actual updates may lag.": "四层：背景、市场条件、交易拥挤度、放大因素。GitHub Actions 计划每小时更新，实际可能延迟。",
+  "Four layers: backdrop, market conditions, crowding and amplifiers.": "四层风险：市场背景、市场状况、交易拥挤度和波动放大因素。",
   "Pressure can spread from repo to reserves, credit and rates, then prices. Select a stage for details.": "压力可能从回购传至准备金、信用与利率，再影响价格。点击阶段查看详情。",
   "FSI averages the available historical ranks of SOFR−IORB and SOFR p99−median (both 5-observation medians) plus EFFR−IORB: trailing 5 years, at least 1 year, mid-ranks for ties, at least 2 spreads; IOER anchors dates before 2021-07-29. Below 60 = normal, 60–80 = watch, 80–95 = elevated, ≥95 = stress; repo/tail measure collateral pressure, EFFR measures reserve scarcity, and FSI alone does not change the chain level (NY Fed, FRED, Federal Reserve).": "FSI 为 SOFR−IORB、SOFR 第 99 分位数−中位数（均取 5 次观测中位数）及 EFFR−IORB 的历史分位数均值：回看 5 年、至少 1 年，并列值取中间排名，至少两项有效；2021-07-29 前以 IOER 为锚。低于 60 正常、60–80 关注、80–95 偏高、≥95 承压；前两项反映抵押融资压力，EFFR 反映准备金稀缺，FSI 不单独改变传导链等级（纽约联储、FRED、美联储）。",
   "Zero/negative means normal/easier; calendar noise cannot alert. Active requires the filtered median and last 3 eligible readings ≥+3bp; +2bp/+5bp are analytical references only.": "零或负值表示正常或宽松，日历噪声不触发警报。过滤后中位数及最近 3 次有效观测均 ≥+3bp 才触发；+2bp/+5bp 仅作分析参考。",
