@@ -36,13 +36,19 @@ try {
     await assetRequested;
     assert.ok(await page.locator('h1').isVisible(), 'Chinese heading is visible while Plotly is still blocked');
     assert.match(await page.locator('h1').textContent(), /市场脆弱性看板/);
-    assert.ok((await page.locator('[data-fp-value="reserves"]').textContent()).includes('$'), 'Snapshot KPI remains readable before Plotly loads');
-    assert.equal(await page.locator('#chart-sofr-hero .main-svg').count(), 0);
+    assert.ok(await page.locator('[data-testid="chain-level"] b').isVisible(), 'Risk level is visible before Plotly loads');
+    assert.equal(await page.locator('#chart-fsi .main-svg').count(), 0);
     console.log('PASS static Chinese content and KPI visible before held Plotly download completes');
   } finally { release(); }
   await navigation;
-  await page.waitForFunction(() => !!document.querySelector('#chart-sofr-hero .main-svg'));
-  assert.ok(await page.locator('#chart-sofr-hero').isVisible());
+  // 资金压力指数可能因数据缺失而不可用。 / The FSI can be unavailable in a degraded snapshot.
+  if (await page.locator('#chart-fsi').count()) {
+    await page.locator('#chart-fsi .main-svg').first().waitFor();
+  } else {
+    assert.ok(await page.locator('[data-testid="fsi"].st-na').isVisible());
+    await page.locator('#sec-funding > summary').click();
+    await page.locator('#chart-sofr-hero .main-svg').first().waitFor();
+  }
   assert.deepEqual(errors, []);
   assert.ok(requests.every((request) => request.startsWith(origin)), 'All requested assets are same-origin');
   console.log('PASS same-origin Plotly renders after content, without external requests or page errors');
@@ -54,6 +60,8 @@ try {
   await failed.route('**/assets/plotly-2.27.0.min.js', (route) => route.abort('failed'));
   await failed.goto(url, { waitUntil: 'load' });
   assert.ok(await failed.locator('h1').isVisible());
+  await failed.locator('#sec-funding > summary').click();
+  assert.ok(await failed.locator('#chart-sofr-hero').isVisible());
   assert.equal(await failed.locator('#chart-sofr-hero').textContent(), '图表暂不可用。快照数值与指标解释仍可阅读。');
   assert.ok((await failed.locator('[data-fp-value="reserves"]').textContent()).includes('$'));
   assert.deepEqual(failureErrors, []);

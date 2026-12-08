@@ -1649,5 +1649,11 @@
   "SRF above $1B and its p95": "SRF 超过 $1B 且达到自身第 95 分位数",
   "SOFR measures Treasury-backed repo; EFFR measures unsecured reserve funding.": "SOFR 衡量国债抵押回购，EFFR 衡量无担保准备金融资。",
   "SOFR above IORB with EFFR below points to collateral/dealer pressure; EFFR toward IORB points to scarce reserves; +3bp is a user strategy threshold, not a law.": "SOFR 高于 IORB 而 EFFR 低于它，指向抵押品/交易商压力；EFFR 升向 IORB 指向准备金稀缺；+3bp 是自定策略阈值，并非定律。",
-  "observation {date} · filtered median {value}bp vs >= +3bp ({medianstate}) · last 3 non-calendar readings {persistence} >= +3bp ({persiststate}). SOFR measures Treasury-backed repo; EFFR measures unsecured reserve funding. SOFR above IORB with EFFR below points to collateral/dealer pressure; EFFR toward IORB points to scarce reserves; +3bp is a user strategy threshold, not a law. Source: NY Fed SOFR, FRED EFFR and Federal Reserve IORB.": "观测 {date}；过滤后中位数 {value}bp 对照 ≥+3bp（{medianstate}），最近 3 次非日历噪声观测{persistence} ≥+3bp（{persiststate}）。SOFR 衡量国债抵押回购，EFFR 衡量无担保准备金融资。SOFR 高于 IORB 而 EFFR 低于它，指向抵押品/交易商压力；EFFR 升向 IORB 指向准备金稀缺；+3bp 是自定策略阈值，并非定律。来源：纽约联储 SOFR、FRED EFFR、美联储 IORB。"
+  "observation {date} · filtered median {value}bp vs >= +3bp ({medianstate}) · last 3 non-calendar readings {persistence} >= +3bp ({persiststate}). SOFR measures Treasury-backed repo; EFFR measures unsecured reserve funding. SOFR above IORB with EFFR below points to collateral/dealer pressure; EFFR toward IORB points to scarce reserves; +3bp is a user strategy threshold, not a law. Source: NY Fed SOFR, FRED EFFR and Federal Reserve IORB.": "观测 {date}；过滤后中位数 {value}bp 对照 ≥+3bp（{medianstate}），最近 3 次非日历噪声观测{persistence} ≥+3bp（{persiststate}）。SOFR 衡量国债抵押回购，EFFR 衡量无担保准备金融资。SOFR 高于 IORB 而 EFFR 低于它，指向抵押品/交易商压力；EFFR 升向 IORB 指向准备金稀缺；+3bp 是自定策略阈值，并非定律。来源：纽约联储 SOFR、FRED EFFR、美联储 IORB。",
+  "Stage indicators and triggers": "阶段指标与触发依据",
+  "FSI components and method": "FSI 分项与计算方法",
+  "Recent changes": "近期变化",
+  "Detailed assessment": "详细结论",
+  "As of {date}; 20-day change {value}.": "截至 {date}；20 日变化 {value}。",
+  "Repo pressure": "回购压力"
 }

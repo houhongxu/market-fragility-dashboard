@@ -15,6 +15,7 @@ import shutil
 
 from dashboard_copy import compact_dashboard_copy
 from dashboard_theme import apply_light_theme, language_control, strip_language_controls
+from dashboard_layout import compact_dashboard_layout
 
 ROOT = Path(__file__).resolve().parent
 NUMBER = r"(?<![A-Za-z])[+−-]?\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*"
@@ -213,7 +214,7 @@ def render_pages(english: str, output: str | Path = "index.html") -> tuple[Path,
     path = Path(output)
     english = strip_language_controls(english)
     english = re.sub(r'<script id="mfd-i18n">.*?</script>\n?', "", english, flags=re.S)
-    english = apply_light_theme(prepare_plotly(compact_dashboard_copy(english)))
+    english = compact_dashboard_layout(apply_light_theme(prepare_plotly(compact_dashboard_copy(english))))
     if CHART_SCRIPT in english:
         copy_assets(path.parent)
     en_path = path.with_name(path.stem + ".en" + path.suffix)

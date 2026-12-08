@@ -62,6 +62,8 @@ try {
     const defaults = await page.evaluate(() => ({
       open: [...document.querySelectorAll('details.sec')].filter((d) => d.open).map((d) => d.id),
       height: document.documentElement.scrollHeight,
+      fsiTop: document.querySelector('#chart-fsi')?.getBoundingClientRect().top,
+      viewportHeight: window.innerHeight,
       aboutOpen: [...document.querySelectorAll('.mc details.metric-details[open]')].length,
     }));
     await page.evaluate(() => document.querySelectorAll('details.sec').forEach((d) => { d.open = true; }));
@@ -309,19 +311,17 @@ try {
     check(`${tag} four layer headers`, lay.layers === 4, String(lay.layers));
     check(`${tag} old summary strip removed`, !lay.oldStrip);
     check(`${tag} daily state snapshot embedded`, lay.stateScript);
+    check(`${tag} deep-dive sections start closed`, defaults.open.length === 0, defaults.open.join(','));
     if (vp.label === 'mobile') {
-      check(`${tag} no section is open by default on mobile (the chain overview is always visible)`, defaults.open.length === 0, defaults.open.join(','));
       check(`${tag} default page height under 9000px`, defaults.height < 9000, String(defaults.height));
-    } else {
-      check(`${tag} all sections open by default`, defaults.open.length === 10, String(defaults.open.length));
     }
-    // SOFR minus IORB monitor: always visible in the overview, drawn as a line chart, range-controlled
+    // 深入资金章节仍能查看回购图。 / The expanded funding section retains the repo chart.
     const hero = await page.evaluate(async () => {
       const el = document.getElementById('chart-sofr-hero');
       const box = document.querySelector('[data-testid="sofr-hero"]');
       if (!el || !box) return { present: false };
       const out = { present: true, drawn: !!el.querySelector('.main-svg'), width: el.clientWidth,
-        text: box.textContent, lines: (el.data || []).map((t) => t.mode + ':' + t.name), visibleTop: box.getBoundingClientRect().top + window.pageYOffset };
+        text: box.textContent, lines: (el.data || []).map((t) => t.mode + ':' + t.name) };
       const span = () => { const r = el._fullLayout.xaxis.range; return Math.round((new Date(r[1]) - new Date(r[0])) / 86400000); };
       const spans = {};
       for (const d of ['92', '365', '0']) {
@@ -332,7 +332,7 @@ try {
       out.spans = spans;
       return out;
     });
-    check(`${tag} SOFR-IORB monitor present in overview`, hero.present && hero.drawn && hero.width > 200, JSON.stringify({ w: hero.width }));
+    check(`${tag} SOFR-IORB monitor present in funding`, hero.present && hero.drawn && hero.width > 200, JSON.stringify({ w: hero.width }));
     check(`${tag} SOFR-IORB monitor is a line chart with raw and 5d median`, hero.present && hero.lines.length >= 2 && hero.lines.every((l) => l.startsWith('lines:')), (hero.lines || []).join(','));
     check(`${tag} SOFR-IORB monitor shows latest, median and rule`, hero.present && /latest/i.test(hero.text) && /5d median/.test(hero.text) && /Strategy rule/.test(hero.text) && /[+-]\d+\.\d bp/.test(hero.text));
     check(`${tag} SOFR hero adds the EFFR - IORB interbank line and readout`, hero.present && hero.lines.some((l) => /EFFR - IORB/.test(l)) && /EFFR - IORB/.test(hero.text) && /Where the pressure is/.test(hero.text), (hero.lines || []).join(','));
@@ -358,7 +358,8 @@ try {
     check(`${tag} new FRED cards drawn with charts`, Object.values(v3.cards).every((x) => x === 'ok'), JSON.stringify(v3.cards));
     check(`${tag} breadth, volume and cross-asset cards drawn`, v3.tape.every((x) => x === 1), v3.tape.join(''));
     check(`${tag} SOFR-IORB range buttons change the window`, hero.present && hero.spans['92'] < hero.spans['365'] && hero.spans['365'] < hero.spans['0'], JSON.stringify(hero.spans));
-    check(`${tag} SOFR-IORB monitor sits above the first layer`, hero.present && hero.visibleTop < (tag === '[mobile]' ? 4500 : 1500), String(Math.round(hero.visibleTop)));   // mobile stacks the five chain stages first
+    check(`${tag} FSI trend begins in the initial viewport`, defaults.fsiTop == null || defaults.fsiTop < defaults.viewportHeight, String(defaults.fsiTop));
+    check(`${tag} repo monitor is inside the funding section`, await page.locator('#sec-funding #sofr-hero').count() === 1);
     // Chart-first metric cards: every live card carries its own drawn time series, text sits behind About
     const mcs = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('.mc')];
