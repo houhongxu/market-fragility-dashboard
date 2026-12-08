@@ -1,4 +1,5 @@
 """显示层本地化回归 / Presentation localization regressions."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -43,6 +44,29 @@ class DashboardI18nTests(unittest.TestCase):
                 for phrase in expected:
                     self.assertIn(phrase, result)
                 self.assertNotRegex(result, r"\b(?:confirmed|quiet|unavailable|stale|conditions|current|Sources|moved|window|stage|Fragility|positioning)\b")
+
+    def test_all_existing_chain_rules_and_locus_branches_are_chinese(self):
+        root = Path(__file__).resolve().parent
+        tree = ast.parse((root / "fragility_chain.py").read_text())
+        rules = [node.args[3].value for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                 and node.func.id == "indicator" and len(node.args) >= 4
+                 and isinstance(node.args[3], ast.Constant)]
+        for rule in rules:
+            translated = self.t.text("On when: " + rule)
+            with self.subTest(rule=rule):
+                self.assertIn("触发条件", translated)
+                self.assertNotRegex(translated.replace("Gamma", ""), r"[a-z]{3,}")
+        for filename, name in [("fragility_chain.py", "NEXT_WATCH"), ("fred_monitor.py", "LOCUS")]:
+            for node in ast.parse((root / filename).read_text()).body:
+                if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+                    entries = ast.literal_eval(node.value)
+                    values = entries.values() if name == "NEXT_WATCH" else [v for entry in entries.values() for v in (entry[1], entry[3])]
+                    for text in values:
+                        with self.subTest(text=text):
+                            translated = self.t.text(text)
+                            self.assertRegex(translated, r"[\u3400-\u9fff]")
+                            self.assertNotRegex(translated.replace("Gamma", ""), r"[a-z]{3,}")
 
     def test_chinese_is_idempotent(self):
         for en in self.t.catalog:

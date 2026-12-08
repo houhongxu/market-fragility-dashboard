@@ -48,7 +48,7 @@ class Translator:
                 tpl = _numeric_template(en, zh)
                 if tpl:
                     self.numeric[tpl[0]] = tpl[1]
-        # Longest phrases first; word boundaries keep provider names and symbols intact.
+        # 长语句优先，边界保护专名 / Prefer longest phrases; boundaries protect names and symbols.
         phrases = [s for s in self.catalog if "{" not in s and WORDS.search(s)]
         phrases.sort(key=len, reverse=True)
         self.phrases = re.compile(r"(?<![A-Za-z])(?:" + "|".join(re.escape(s) for s in phrases) + r")(?![A-Za-z])")
@@ -78,10 +78,10 @@ class Translator:
                 if match:
                     vals = {key: self.text(val, depth + 1) for key, val in zip(fields, match.groups())}
                     return before + target.format_map(vals) + after
-            # Compound summaries and timestamped change logs use the same small templates.
+            # 组合摘要与变化记录共用模板 / Reuse templates for summaries and change logs.
             chunks = re.split(r"(?<=[.;])(\s+)", core)
             if len(chunks) > 1:
-                # Keep exact separators (including decimals and timestamps).
+                # 保留原分隔符 / Keep original separators, including decimals and timestamps.
                 chunks = re.split(r"(?<=[.;])(\s+)", core)
                 return before + "".join(self.text(s, depth + 1) if i % 2 == 0 else s for i, s in enumerate(chunks)) + after
         return self.phrases.sub(lambda m: self.catalog[m.group()], value)
@@ -115,7 +115,7 @@ function tr(s,depth){
  return s.replace(phrase,function(_,prefix,word){return prefix+C[word];});
 }
 window.MFD_I18N={language:'zh-CN',translate:tr};
-// Plotly display strings only; x/y values, ids, enums and raw state stay unchanged.
+// 仅翻译图表显示字符串 / Translate display strings; retain values, ids, enums and raw state.
 var visible={name:1,text:1,title:1,hovertext:1,hovertemplate:1,ticktext:1,label:1,labels:1,customdata:1,x:1,y:1};
 function display(v,key){
  if(typeof v==='string')return visible[key]?tr(v):v;
